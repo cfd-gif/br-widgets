@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BR Countdown</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { height: 56px; overflow: hidden; }
+  body { height: 56px; overflow: hidden; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+
+  .brc-bar {
+    background: linear-gradient(135deg, #1D9E75, #17805e);
+    padding: 10px 20px;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .brc-bar-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .brc-bar-icon {
+    font-size: 18px;
+    width: 32px; height: 32px;
+    background: rgba(255,255,255,0.18);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .brc-bar-title {
+    color: #fff;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .brc-bar-date {
+    color: rgba(255,255,255,0.8);
+    font-size: 12px;
+  }
+
+  .brc-bar-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .brc-unit {
+    display: flex;
+    align-items: baseline;
+    gap: 2px;
+  }
+  .brc-num {
+    font-size: 22px;
+    font-weight: 700;
+    color: #fff;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+  }
+  .brc-lbl {
+    font-size: 10px;
+    color: rgba(255,255,255,0.7);
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+  }
+  .brc-sep {
+    font-size: 18px;
+    color: rgba(255,255,255,0.4);
+    font-weight: 300;
+    margin: 0 2px;
+  }
+
+  .brc-live {
+    display: flex; align-items: center; gap: 5px;
+    background: rgba(255,255,255,0.18);
+    padding: 3px 10px;
+    border-radius: 12px;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 600;
+    margin-left: 8px;
+  }
+  .brc-live-dot {
+    width: 6px; height: 6px;
+    background: #fff;
+    border-radius: 50%;
+    animation: brc-p 1.5s infinite;
+  }
+  @keyframes brc-p {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+</style>
+</head>
+<body>
+<!--
+  ANPASSEN: Datum → Zeile "NAECHSTE_BV" im Script unten
+  Format: (Jahr, Monat-1, Tag, Stunde, Minute)
+  Monat ist 0-basiert! Januar=0, ... Dezember=11
+-->
+<div class="brc-bar">
+  <div class="brc-bar-left">
+    <div class="brc-bar-icon">&#128197;</div>
+    <div>
+      <div class="brc-bar-title">Nächste Betriebsversammlung</div>
+      <div class="brc-bar-date" id="brc-date"></div>
+    </div>
+  </div>
+  <div class="brc-bar-right">
+    <div class="brc-unit"><span class="brc-num" id="brc-d">--</span><span class="brc-lbl">T</span></div>
+    <span class="brc-sep">:</span>
+    <div class="brc-unit"><span class="brc-num" id="brc-h">--</span><span class="brc-lbl">Std</span></div>
+    <span class="brc-sep">:</span>
+    <div class="brc-unit"><span class="brc-num" id="brc-m">--</span><span class="brc-lbl">Min</span></div>
+    <span class="brc-sep">:</span>
+    <div class="brc-unit"><span class="brc-num" id="brc-s">--</span><span class="brc-lbl">Sek</span></div>
+    <div class="brc-live"><div class="brc-live-dot"></div>LIVE</div>
+  </div>
+</div>
+
+<script>
+(function(){
+  // =====================================================
+  // HIER ANPASSEN:
+  // =====================================================
+  var NAECHSTE_BV = new Date(2026, 11, 15, 10, 0);  // 15. Dezember 2026, 10:00 Uhr
+  // =====================================================
+
+  var mo = ["Januar","Februar","März","April","Mai","Juni",
+            "Juli","August","September","Oktober","November","Dezember"];
+  var tg = ["Sonntag","Montag","Dienstag","Mittwoch","Donnerstag","Freitag","Samstag"];
+
+  document.getElementById("brc-date").textContent =
+    tg[NAECHSTE_BV.getDay()] + ", " + NAECHSTE_BV.getDate() + ". " +
+    mo[NAECHSTE_BV.getMonth()] + " " + NAECHSTE_BV.getFullYear() + " – " +
+    NAECHSTE_BV.getHours() + ":" + String(NAECHSTE_BV.getMinutes()).padStart(2,"0") + " Uhr";
+
+  function tick(){
+    var diff = NAECHSTE_BV - new Date();
+    if(diff <= 0){ diff = 0; }
+    document.getElementById("brc-d").textContent = Math.floor(diff / 864e5);
+    document.getElementById("brc-h").textContent = String(Math.floor((diff % 864e5) / 36e5)).padStart(2,"0");
+    document.getElementById("brc-m").textContent = String(Math.floor((diff % 36e5) / 6e4)).padStart(2,"0");
+    document.getElementById("brc-s").textContent = String(Math.floor((diff % 6e4) / 1e3)).padStart(2,"0");
+  }
+  tick();
+  setInterval(tick, 1000);
+})();
+</script>
+</body>
+</html>
