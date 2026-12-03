@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<title>BR Widgets</title>
+<style>
+  body { margin: 0; padding: 8px; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: transparent; }
+  .wrapper { max-width: 100%; }
+
+  /* Countdown – feste Höhe */
+  .countdown-bar {
+    background: #1D9E75;
+    color: #fff;
+    height: 56px;
+    min-height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 16px;
+    border-radius: 8px 8px 0 0;
+    font-size: 14px;
+    box-sizing: border-box;
+  }
+  .countdown-left { display: flex; align-items: center; gap: 10px; }
+  .countdown-right { display: flex; gap: 12px; font-weight: 600; }
+  .cd-unit { text-align: center; min-width: 42px; }
+  .cd-num { font-size: 18px; display: block; line-height: 1; }
+  .cd-label { font-size: 10px; opacity: 0.85; }
+
+  /* Geschichte */
+  .geschichte {
+    background: #fff;
+    border: 1px solid #e5e5e5;
+    border-top: none;
+    border-radius: 0 0 8px 8px;
+    padding: 12px 16px;
+    font-size: 14px;
+    line-height: 1.5;
+    color: #333;
+    min-height: 68px;
+    box-sizing: border-box;
+  }
+  .geschichte-header {
+    color: #1D9E75;
+    font-weight: 600;
+    margin-bottom: 4px;
+    font-size: 13px;
+  }
+</style>
+</head>
+<body>
+<div class="wrapper">
+  <div class="countdown-bar">
+    <div class="countdown-left">
+      <span>📅</span>
+      <div>
+        <div style="font-weight:600;">Nächste Betriebsversammlung</div>
+        <div style="font-size:12px;opacity:0.9;">Dienstag, 15. Dezember 2026 – 10:00 Uhr</div>
+      </div>
+    </div>
+    <div class="countdown-right" id="countdown">
+      <div class="cd-unit"><span class="cd-num" id="days">--</span><span class="cd-label">T</span></div>
+      <div class="cd-unit"><span class="cd-num" id="hours">--</span><span class="cd-label">STD</span></div>
+      <div class="cd-unit"><span class="cd-num" id="minutes">--</span><span class="cd-label">MIN</span></div>
+      <div class="cd-unit"><span class="cd-num" id="seconds">--</span><span class="cd-label">SEK</span></div>
+    </div>
+  </div>
+
+  <div class="geschichte">
+    <div class="geschichte-header" id="hist-date">Heute in der Geschichte</div>
+    <div id="hist-text">Lade...</div>
+  </div>
+</div>
+
+<script>
+const target = new Date('2026-12-15T10:00:00').getTime();
+function updateCountdown() {
+  const now = new Date().getTime();
+  const diff = target - now;
+  if (diff <= 0) {
+    document.getElementById('countdown').innerHTML = '<div style="font-weight:600;">Heute!</div>';
+    return;
+  }
+  document.getElementById('days').textContent = Math.floor(diff / (1000*60*60*24));
+  document.getElementById('hours').textContent = Math.floor((diff % (1000*60*60*24)) / (1000*60*60));
+  document.getElementById('minutes').textContent = Math.floor((diff % (1000*60*60)) / (1000*60));
+  document.getElementById('seconds').textContent = Math.floor((diff % (1000*60)) / 1000);
+}
+setInterval(updateCountdown, 1000);
+updateCountdown();
+
+const EVENTS = [ /* HIER DEINE KOMPLETTE EVENTS-LISTE EINFÜGEN */ ];
+(function(){
+  const now = new Date();
+  const m = now.getMonth()+1, d = now.getDate();
+  const today = EVENTS.filter(e => e.m===m && e.d===d);
+  const e = today.length ? today[0] : EVENTS[Math.floor(Math.random()*EVENTS.length)];
+  const ago = now.getFullYear() - e.y;
+  document.getElementById('hist-date').textContent = today.length ? `Heute vor ${ago} Jahren` : `${e.d}. ${['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'][e.m-1]} ${e.y}`;
+  document.getElementById('hist-text').textContent = e.text;
+})();
+</script>
+</body>
+</html>
